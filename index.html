@@ -8,11 +8,11 @@
 <meta property="og:title" content="Ready to unscramble? Unscramble Challenge">
 <meta property="og:description" content="Code of Conduct Awareness: 4 quick questions, up to 12 points. Tap to play.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://growthroughlearning16.github.io/Unscramble/preview.png?v=2">
+<meta property="og:image" content="https://growthroughlearning16.github.io/Unscramble/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://growthroughlearning16.github.io/Unscramble/preview.png?v=2">
+<meta name="twitter:image" content="https://growthroughlearning16.github.io/Unscramble/share.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -56,6 +56,7 @@ button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid va
 <style>
 .tiles{margin-top:28px;background:#fff3ea;border:2px solid var(--peach);border-left:14px solid var(--m);border-radius:22px;padding:24px clamp(10px,3vw,22px);display:flex;flex-direction:column;align-items:center;gap:12px}
 .wd{display:flex;gap:5px;justify-content:center;max-width:100%}
+.wd.nw{margin-top:14px}
 .bx{width:var(--s,44px);height:calc(var(--s,44px)*1.1);background:#fff;border:2px solid var(--m);border-radius:7px;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 3.5px var(--m),0 3px 0 var(--peach);display:grid;place-items:center;font:900 calc(var(--s,44px)*.56) Archivo,sans-serif;color:var(--m)}
 .hh{display:flex;align-items:center;gap:12px;margin-top:26px;flex-wrap:wrap}
 .qm{width:40px;height:40px;border-radius:50%;background:var(--m);color:#fff;display:grid;place-items:center;font:800 22px Inter,sans-serif;flex:none}
@@ -127,12 +128,11 @@ label{display:block;margin-top:26px;color:var(--mut);font-size:17px}
 <script>
 {
 const ALL=[
-{a:"CONFIDENTIALITY",t:"Information",q:"Information about customers that employees must protect from unauthorised disclosure. What is this obligation called?",w:"Customer information is shared only on a need-to-know basis, never discussed in public places, and stays protected even after you leave the Bank."},
-{a:"INTEGRITY",t:"Values",q:"The quality of being honest and adhering to ethical principles, even when nobody is watching.",w:"Integrity means doing the right thing because it is right, not because someone is checking. Everything else in the Code rests on it."},
-{a:"FAIRNESS",t:"Customers",q:"Treating customers without favouritism or discrimination.",w:"Every customer deserves the same honest treatment and products that genuinely suit them: Fair to Customer, Fair to Bank."},
 {a:"INSIDER TRADING",t:"Investments",q:"Using unpublished price-sensitive information to make personal investment decisions is a violation of what?",w:"Unpublished price-sensitive information, such as results, dividends or mergers, must never be used to trade or passed on to family or friends."},
 {a:"WHISTLEBLOWING",t:"Speaking up",q:"An employee becomes aware of a serious violation of the Bank's Code of Conduct by a colleague. Rather than ignoring it, the employee raises the concern through the appropriate internal channel. What is this act called?",w:"Raising concerns through the Whistle Blower channel is protected. Reports can be anonymous, and retaliation against anyone reporting in good faith is prohibited."},
-{a:"BRIBERY",t:"Gifts",q:"An employee is offered an expensive holiday by a business associate who expects preferential treatment in return. What unethical practice must the employee avoid?",w:"Anything of value offered in return for favourable treatment is a bribe. The Bank has zero tolerance: politely decline and report it."}
+{a:"TIPPING OFF",t:"Anti money laundering",q:"An employee identifies a suspicious transaction but informs the customer that their activity may be reported for investigation. What is this prohibited action called?",w:"Never alert a customer that their activity is being reported or investigated. Escalate the concern quietly to Compliance and don't investigate on your own."},
+{a:"PROPRIETARY INFORMATION",t:"Confidentiality",q:"An employee shares the Bank's unpublished business plans, research and new product strategies with an unauthorised external party. What category of information has been disclosed?",w:"The Bank's plans, research and product strategies are proprietary. Share them only on a need-to-know basis, never with outsiders, and keep protecting them even after you leave."},
+{a:"RETALIATORY ACTION",t:"Speaking up",q:"An employee raises a genuine concern about misconduct through the Whistle Blower Policy. Their manager subsequently threatens them because of the report. What is this prohibited response called?",w:"Retaliating against anyone who reports in good faith is prohibited. If it happens, it can itself be reported through the Whistle Blower channel."}
 ];
 const PER=4,$=id=>document.getElementById(id);
 let Q=[],i=0,tries=0,shown=new Set(),att=[],score=0,res=[],t0=0,done=false,words=[];
@@ -142,10 +142,10 @@ const norm=v=>v.toUpperCase().replace(/[^A-Z]/g,"");
 
 function inner(el){const c=getComputedStyle(el);return el.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)}
 function rows(){const W=inner($("tiles")),per=Math.max(5,Math.floor((W+5)/31)),out=[];
-  for(const w of words){const n=Math.ceil(w.length/per),c=Math.ceil(w.length/n);for(let k=0;k<w.length;k+=c)out.push(w.slice(k,k+c))}return out}
+  words.forEach((w,wi)=>{const n=Math.ceil(w.length/per),c=Math.ceil(w.length/n);for(let k=0;k<w.length;k+=c){const r=new String(w.slice(k,k+c));r.nw=wi>0&&k==0;out.push(r)}});return out}
 function drawTiles(){if(!words.length)return;const r=rows(),L=Math.max(...r.map(x=>x.length)),W=inner($("tiles"));
   $("tiles").style.setProperty("--s",Math.max(20,Math.min(46,Math.floor((W-(L-1)*5)/L)))+"px");
-  $("tiles").innerHTML=r.map(x=>`<div class="wd">${[...x].map(c=>`<div class="bx">${c}</div>`).join("")}</div>`).join("")}
+  $("tiles").innerHTML=r.map(x=>`<div class="wd${x.nw?" nw":""}">${[...x].map(c=>`<div class="bx">${c}</div>`).join("")}</div>`).join("")}
 new ResizeObserver(drawTiles).observe($("tiles"));
 function fit(h){if(!h||!h.offsetParent)return;h.style.fontSize="";let f=parseFloat(getComputedStyle(h).fontSize);const box=h.parentElement;
   while(h.scrollWidth>h.clientWidth+1&&f>18){f-=1;h.style.fontSize=f+"px"}}
