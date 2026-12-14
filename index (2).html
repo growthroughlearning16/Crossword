@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crossword Challenge</title>
+<meta name="claude:search" content="Crossword Challenge, a word quiz on the ICICI Group Code of Business Conduct and Ethics. Four questions are picked at random from seven; players type each answer into letter boxes with three attempts, a letter revealed after each miss and an explanation after every answer, then submit their score to a Google Form. Maroon and orange quiz card with progress, score and timer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Archivo+Narrow:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff7f0,#1c0b0d);--ink:light-dark(#2a0f12,#fbeee6);--deep:#7a1420;--acc:#f26b1d;--card:light-dark(#ffffff,#2b1316);--line:light-dark(#e8d6cc,#4a2a2e);--mut:light-dark(#7d5f58,#c7a9a1);--ok:#1f8a4c;--bad:#c62828}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Archivo Narrow",Archivo,sans-serif;line-height:1.05;margin:0}
+button{font:600 16px Archivo,sans-serif;min-height:48px;padding:0 22px;border-radius:12px;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pri{background:var(--deep);color:#fff}.sec{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--deep);color:#fff;padding:18px 16px}
+header .in{max-width:900px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(26px,4vw,36px)}
+.sub{margin:4px 0 0;color:#ffd9c2;font-size:15px}
+.wd{display:flex;gap:6px}
+.stats{display:flex;gap:8px}
+.stat{background:rgba(255,255,255,.12);border-radius:10px;padding:6px 14px;text-align:center;min-width:76px}
+.stat b{display:block;font:700 22px "Archivo Narrow",sans-serif}
+.stat span{font-size:13px;color:#ffd9c2}
+.dots{max-width:900px;margin:14px auto 0;display:flex;gap:6px;flex-wrap:wrap}
+.dots i{flex:1 1 20px;height:8px;border-radius:4px;background:rgba(255,255,255,.2)}
+.dots i.cur{background:#fff}.dots i.ok{background:#4cd383}.dots i.fail{background:#ff7a6b}
+</style>
+<header>
+  <div class="in">
+    <div><h1>Crossword Challenge</h1><p class="sub">ICICI Bank – Group Code of Business Conduct and Ethics</p></div>
+    <div class="stats">
+      <div class="stat"><b id="sScore">0</b><span>points</span></div>
+      <div class="stat"><b id="sQ">1/4</b><span>question</span></div>
+      <div class="stat"><b id="sTime">0:00</b><span>time</span></div>
+    </div>
+  </div>
+  <div class="dots" id="dots"></div>
+</header>
+
+<style>
+main{max-width:900px;margin:auto;padding:28px 16px 48px}
+.card{background:var(--card);border-radius:20px;border-top:8px solid var(--acc);padding:28px clamp(18px,4vw,40px) 30px;box-shadow:0 10px 30px light-dark(rgba(122,20,32,.10),rgba(0,0,0,.4))}
+.topic{display:inline-block;background:light-dark(#ffe4d2,#4a2219);color:light-dark(var(--deep),#ffb98c);font:700 14px "Archivo Narrow",sans-serif;padding:4px 12px;border-radius:20px}
+.q{font-size:clamp(19px,2.4vw,23px);line-height:1.45;margin:14px 0 6px;font-weight:600}
+.ask{color:var(--mut);margin:0 0 22px}
+.boxes{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:center;cursor:text;margin:6px 0 10px}
+.bx{width:clamp(30px,6.2vw,50px);aspect-ratio:1/1.12;border:2px solid var(--line);border-radius:10px;display:grid;place-items:center;font:700 clamp(18px,3.6vw,30px) "Archivo Narrow",sans-serif;background:var(--bg);text-transform:uppercase}
+.bx.cur{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.bx.giv{background:light-dark(#ffe4d2,#4a2219);border-color:var(--acc);color:light-dark(var(--deep),#ffb98c)}
+.boxes.ok .bx{background:var(--ok);border-color:var(--ok);color:#fff}
+.boxes.fail .bx{background:var(--bad);border-color:var(--bad);color:#fff}
+.shake{animation:sh .4s}
+@keyframes sh{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+.hearts{font-size:24px;letter-spacing:3px;color:var(--acc)}.hearts .gone{color:var(--line)}
+.msg{font-weight:600;min-height:26px;text-align:center;margin-top:8px}
+.why{margin-top:18px;border-left:5px solid var(--acc);background:var(--bg);border-radius:12px;padding:14px 16px}
+.why b{color:light-dark(var(--deep),#ffb98c)}
+#kb{position:absolute;left:-9999px;width:1px;height:1px;font-size:16px}
+.note{font-size:13px;color:var(--mut);text-align:center;margin-top:22px}
+</style>
+<main>
+  <div class="card" id="card">
+    <span class="topic" id="topic"></span>
+    <p class="q" id="q"></p>
+    <p class="ask">Type your answer in the boxes.</p>
+    <div class="boxes" id="boxes"></div>
+    <div class="msg" id="msg"></div>
+    <div class="row">
+      <span class="hearts" id="hearts"></span>
+      <span style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="sec" id="bSkip">Give up</button>
+        <button class="pri" id="bGo">Submit</button>
+      </span>
+    </div>
+    <div class="why" id="why" hidden></div>
+  </div>
+  <input id="kb" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Type your answer">
+  <p class="note">3 attempts per question: 3 points first try, 2 on the second, 1 on the third. Each miss reveals a letter.<br>Based on the ICICI Group Code of Business Conduct and Ethics. The current Code and your Compliance team are the final word.</p>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(28,8,10,.75);display:none;place-items:center;padding:16px;z-index:9;overflow:auto}
+.ov.show{display:grid}
+.box{background:var(--card);border-radius:20px;max-width:560px;width:100%;padding:30px 24px;text-align:center;border-top:8px solid var(--acc)}
+.box h3{font-size:34px;color:light-dark(var(--deep),#ffb98c)}
+.big{font:800 64px "Archivo Narrow",sans-serif;color:var(--acc);line-height:1;margin:14px 0 4px}
+.box input{font:16px Archivo,sans-serif;width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin:12px 0}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.rev{text-align:left;font-size:15px;margin-top:14px;max-height:240px;overflow:auto;border-top:1px solid var(--line);padding-top:10px}
+.rev p{margin:0 0 10px}
+.btn{display:inline-flex;align-items:center;font:600 16px Archivo,sans-serif;min-height:48px;padding:0 22px;border-radius:12px;text-decoration:none}
+</style>
+<div class="ov show" id="start"><div class="box">
+  <h3>Crossword Challenge</h3>
+  <p>ICICI Bank – Group Code of Business Conduct and Ethics<br>4 questions, 3 attempts each, up to 12 points.</p>
+  <input id="pName" placeholder="Your name (for the score card)" maxlength="40">
+  <div class="acts"><button class="pri" id="bStart">Start</button></div>
+</div></div>
+<div class="ov" id="end"><div class="box">
+  <h3 id="eHead">Well played!</h3>
+  <div class="big" id="eScore">0</div>
+  <p id="eLine"></p>
+  <div class="rev" id="eRev"></div>
+  <input id="eName" placeholder="Your name" maxlength="40" aria-label="Your name for the leaderboard">
+  <div class="acts"><a class="pri btn" id="bSend" target="_blank" rel="noopener">Submit my score</a></div>
+  <p class="note" id="eSent">Opens a Google Form with your score filled in. Just press Submit there.</p>
+  
+</div></div>
+
+<script>
+{
+const ALL=[
+{a:"CONFLICT",t:"Relationships",q:"An employee must disclose a personal interest or relationship that could influence their professional judgement. What is this situation called?",w:"A conflict of interest arises when personal ties could pull against the interests of the Bank or its customers. Disclose it, and step back from the decision."},
+{a:"CONFIDENTIALITY",t:"Information",q:"Information about customers that employees must protect from unauthorised disclosure. What is this obligation called?",w:"Customer information is shared only on a need-to-know basis, never discussed in public places, and stays protected even after you leave the Bank."},
+{a:"INTEGRITY",t:"Values",q:"The quality of being honest and adhering to ethical principles, even when nobody is watching.",w:"Integrity means doing the right thing because it is right, not because someone is checking. Everything else in the Code rests on it."},
+{a:"FAIRNESS",t:"Customers",q:"Treating customers without favouritism or discrimination.",w:"Every customer deserves the same honest treatment and products that genuinely suit them: Fair to Customer, Fair to Bank."},
+{a:"INSIDER TRADING",t:"Investments",q:"Using unpublished price-sensitive information to make personal investment decisions is a violation of what?",w:"Unpublished price-sensitive information, such as results, dividends or mergers, must never be used to trade or passed on to family or friends."},
+{a:"WHISTLEBLOWING",t:"Speaking up",q:"An employee becomes aware of a serious violation of the Bank's Code of Conduct by a colleague. Rather than ignoring it, the employee raises the concern through the appropriate internal channel. What is this act called?",w:"Raising concerns through the Whistle Blower channel is protected. Reports can be anonymous, and retaliation against anyone reporting in good faith is prohibited."},
+{a:"BRIBERY",t:"Gifts",q:"An employee is offered an expensive holiday by a business associate who expects preferential treatment in return. What unethical practice must the employee avoid?",w:"Anything of value offered in return for favourable treatment is a bribe. The Bank has zero tolerance: politely decline and report it."}
+];
+const PER=4;let Q=ALL.slice(0,PER);
+const $=id=>document.getElementById(id);
+let i=0,pos=0,typed=[],tries=3,given=new Set(),state="open",score=0,res=[],t0=0,timer=null;
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+const secs=()=>Math.round((Date.now()-t0)/1000);
+
+function load(){
+  const o=Q[i];typed=Array(o.a.length).fill("");pos=0;tries=3;given=new Set([...o.a].flatMap((c,j)=>c==" "?[j]:[]));state="open";
+  $("topic").textContent=o.t;$("q").textContent=o.q;$("why").hidden=true;$("msg").textContent="";
+  $("bGo").textContent="Submit";$("bSkip").hidden=false;draw();focusKb();
+}
+function curPos(){let p=pos;while(p<typed.length&&given.has(p))p++;return p<typed.length?p:-1}
+function draw(){
+  const o=Q[i],p=curPos(),bx=$("boxes");
+  bx.className="boxes"+(state=="open"?"":" "+state);
+  {let h="";[...o.a].forEach((ch,j)=>{if(j==0)h+='<span class="wd">';if(ch==" "){h+='</span><span class="wd">';return}const g=given.has(j);const v=state=="open"?(g?ch:typed[j]):ch;h+=`<div class="bx${g&&state=="open"?" giv":""}${state=="open"&&j==p?" cur":""}">${v}</div>`});bx.innerHTML=h+"</span>"}
+  $("hearts").innerHTML=[0,1,2].map(j=>`<span class="${j<tries?"":"gone"}">♥</span>`).join("");
+  $("sScore").textContent=score;$("sQ").textContent=`${i+1}/${Q.length}`;
+  $("dots").innerHTML=Q.map((_,j)=>`<i class="${j<res.length?(res[j]>0?"ok":"fail"):j==i?"cur":""}"></i>`).join("");
+}
+function focusKb(){$("kb").focus({preventScroll:true})}
+function key(ch){if(state!="open")return;const a=Q[i].a;while(pos<a.length&&given.has(pos)){if(ch==a[pos]){pos++;draw();return}pos++}if(pos>=a.length)return;typed[pos++]=ch;draw()}
+function back(){if(state!="open")return;while(pos>0){pos--;if(!given.has(pos)){typed[pos]="";break}}draw()}
+function say(t,c){$("msg").textContent=t;$("msg").style.color=c||"inherit"}
+function submit(){
+  if(state!="open"){next();return}
+  const o=Q[i];const guess=[...o.a].map((ch,j)=>given.has(j)?ch:typed[j]).join("");
+  if(guess.length<o.a.length||[...o.a].some((_,j)=>!given.has(j)&&!typed[j])){say(`Fill all ${o.a.length} boxes first.`);return}
+  if(guess==o.a){const pts=tries;score+=pts;end("ok",["","Got it on the last try!","Second try, nice!","Spot on, first try!"][tries]+` +${pts}`,pts);return}
+  tries--;const b=$("boxes");b.classList.add("shake");setTimeout(()=>b.classList.remove("shake"),420);
+  if(tries==0){end("fail",`The answer was ${o.a}.`,0);return}
+  // reveal a letter: first, then last, keep correct letters
+  const order=[0,o.a.length-1,...Array(o.a.length).keys()];const r=order.find(j=>!given.has(j)&&typed[j]!==o.a[j]);if(r!=null)given.add(r);
+  typed=Array(o.a.length).fill("");pos=0;
+  say(`Not quite. ${tries} attempt${tries>1?"s":""} left, and a letter has been revealed.`,"var(--bad)");draw();
+}
+function end(st,m,pts){state=st;res.push(pts);say(m,st=="ok"?"var(--ok)":"var(--bad)");
+  const w=$("why");w.hidden=false;w.innerHTML="";const b=document.createElement("b");b.textContent="Why it matters: ";w.append(b,Q[i].w);
+  $("bGo").textContent=i<Q.length-1?"Next question →":"See my score";$("bSkip").hidden=true;draw();$("bGo").focus();}
+function next(){if(i<Q.length-1){i++;load()}else finish()}
+$("bGo").onclick=submit;
+$("bSkip").onclick=()=>{if(state=="open"){tries=0;end("fail",`The answer was ${Q[i].a}.`,0)}};
+$("boxes").onclick=focusKb;
+document.addEventListener("keydown",e=>{
+  if($("start").classList.contains("show")||$("end").classList.contains("show")||e.target.id=="pName")return;
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key=="Enter"&&["bSkip","bCopy","bAgain"].includes(e.target.id))return;
+  if(/^[a-z]$/i.test(e.key)){e.preventDefault();key(e.key.toUpperCase())}
+  else if(e.key=="Backspace"){e.preventDefault();back()}
+  else if(e.key=="Enter"){e.preventDefault();submit()}
+});
+$("kb").addEventListener("input",e=>{for(const ch of e.target.value.replace(/[^a-z]/gi,""))key(ch.toUpperCase());e.target.value=""});
+
+function start(){Q=[...ALL].sort(()=>Math.random()-.5).slice(0,PER);t0=Date.now();clearInterval(timer);timer=setInterval(()=>$("sTime").textContent=fmt(secs()),1000);$("start").classList.remove("show");
+  try{localStorage.setItem("cwName",$("pName").value.trim())}catch(e){}i=0;score=0;res=[];load()}
+$("bStart").onclick=start;$("pName").addEventListener("keydown",e=>{if(e.key=="Enter")start()});
+try{$("pName").value=localStorage.getItem("cwName")||""}catch(e){}
+
+function finish(){
+  clearInterval(timer);const s=secs(),right=res.filter(x=>x>0).length,first=res.filter(x=>x==3).length,name=$("pName").value.trim();
+  $("eHead").textContent=score>=11?"Compliance champion!":score>=7?"Well played!":"Good start!";
+  $("eScore").textContent=`${score}/${PER*3}`;
+  $("eLine").textContent=`${right} of ${PER} right · ${first} on the first try · ${fmt(s)}`;
+  const miss=Q.filter((_,j)=>res[j]==0);const rv=$("eRev");rv.innerHTML="";
+  if(!miss.length){rv.innerHTML="<p><b>No misses. Clean sheet!</b></p>"}else{const h=document.createElement("p");h.innerHTML="<b>Worth a second look:</b>";rv.append(h);
+    miss.forEach(o=>{const p=document.createElement("p");const b=document.createElement("b");b.textContent=o.a+": ";p.append(b,o.w);rv.append(p)})}
+  const FORM="https://docs.google.com/forms/d/e/1FAIpQLSfW2xoB6KUJZEzjl1E_BDsP1RTS_bJZGk84GEx6sWhs6TM2lg/viewform?usp=pp_url";
+  window._link=n=>`${FORM}&entry.161557402=${encodeURIComponent(n||"Anonymous")}&entry.1045246176=${score}%2F${PER*3}&entry.1870273556=${right}%2F${PER}&entry.2125217052=${encodeURIComponent(fmt(s))}`;
+  $("eName").value=name;$("bSend").href=window._link(name);
+  window._res=`Code of conduct word challenge: ${name||"Someone"} scored ${score}/${PER*3} (${right}/${PER} right, ${first} first-try) in ${fmt(s)}`;
+  $("end").classList.add("show");
+}
+$("eName").addEventListener("input",e=>{$("bSend").href=window._link(e.target.value.trim());$("pName").value=e.target.value;try{localStorage.setItem("cwName",e.target.value.trim())}catch(x){}});
+draw();
+}
+</script>
+</body>
+</html>
